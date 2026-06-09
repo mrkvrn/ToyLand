@@ -1,0 +1,22 @@
+# Логи и данные
+toys/logs/
+toys/data/
+toys/registered_users.php
+
+# Node.js
+node_modules/
+toys-react/node_modules/
+toys-react/build/
+
+# Файлы ОС
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# Временные файлы
+*.log
+*.tmp
