@@ -47,7 +47,7 @@ if (isset($registeredUsers[$email])) {
     exit;
 }
 
-$newUserId = count($registeredUsers) + 3;
+$newUserId = empty($registeredUsers) ? 1 : max(array_column($registeredUsers, 'id')) + 1;
 $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
 $registeredUsers[$email] = [
@@ -62,7 +62,6 @@ $content = "<?php\n\$registeredUsers = " . var_export($registeredUsers, true) . 
 file_put_contents(__DIR__ . '/registered_users.php', $content);
 
 $apiFile = __DIR__ . '/data/api_users.json';
-
 $apiDir = dirname($apiFile);
 if (!file_exists($apiDir)) {
     mkdir($apiDir, 0777, true);
@@ -83,10 +82,10 @@ foreach ($apiUsers as $apiUser) {
 
 if (!$emailExistsInApi) {
     $apiUsers[] = [
-        'id'    => $newUserId,
-        'name'  => $name,
+        'id' => $newUserId,
+        'name' => $name,
         'email' => $email,
-        'age'   => $age
+        'age' => $age
     ];
     
     file_put_contents(

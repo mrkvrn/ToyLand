@@ -1,36 +1,38 @@
 <?php
 class User {
-    // Данные хранятся в памяти (статический массив)
-    private static $users = null;
+    private $file;
     
-    private function init() {
-        if (self::$users === null) {
-            // Начальные пользователи (появляются при каждом запуске)
-            self::$users = [
-                [
-                    'id' => 1,
-                    'name' => 'Админ',
-                    'email' => 'admin@toyland.com',
-                    'age' => 30
-                ],
-                [
-                    'id' => 2,
-                    'name' => 'Пользователь',
-                    'email' => 'user@toyland.com',
-                    'age' => 25
-                ]
-            ];
+    public function __construct() {
+        $this->file = __DIR__ . '/../../../data/api_users.json';
+        $dir = dirname($this->file);
+        if (!file_exists($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        if (!file_exists($this->file)) {
+            file_put_contents($this->file, json_encode([]));
         }
     }
     
+    private function loadUsers() {
+        clearstatcache(true, $this->file);
+        $data = file_get_contents($this->file);
+        return json_decode($data, true) ?? [];
+    }
+    
+    private function saveUsers($users) {
+        file_put_contents(
+            $this->file, 
+            json_encode(array_values($users), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
+        );
+    }
+    
     public function getAll() {
-        $this->init();
-        return self::$users;
+        return $this->loadUsers();
     }
     
     public function getById($id) {
-        $this->init();
-        foreach (self::$users as $user) {
+        $users = $this->loadUsers();
+        foreach ($users as $user) {
             if ($user['id'] == $id) {
                 return $user;
             }
@@ -39,10 +41,10 @@ class User {
     }
     
     public function create($name, $email, $age = null) {
-        $this->init();
+        $users = $this->loadUsers();
         
         // Проверка уникальности email
-        foreach (self::$users as $user) {
+        foreach ($users as $user) {
             if (strtolower($user['email']) === strtolower($email)) {
                 return ['error' => 'Email уже существует'];
             }
@@ -58,7 +60,7 @@ class User {
             $age = null;
         }
         
-        $newId = empty(self::$users) ? 1 : max(array_column(self::$users, 'id')) + 1;
+        $newId = empty($users) ? 1 : max(array_column($users, 'id')) + 1;
         
         $newUser = [
             'id'    => $newId,
@@ -67,7 +69,8 @@ class User {
             'age'   => $age
         ];
         
-        self::$users[] = $newUser;
+        $users[] = $newUser;
+        $this->saveUsers($users);
         
         return ['success' => true, 'user' => $newUser];
     }
